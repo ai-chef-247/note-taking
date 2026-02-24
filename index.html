@@ -6,12 +6,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClinicalNotes">
-<meta name="theme-color" id="theme-color-meta" content="#f0f4f8">
+<meta name="theme-color" id="theme-color-meta" content="#111827">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>ClinicalNotes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -37,21 +37,7 @@
   font-family: 'DM Sans', sans-serif;
 }
 
-body.dark {
-  --bg: #111827;
-  --surface: #1e2535;
-  --surface2: #28334a;
-  --surface3: #1a2233;
-  --border: #2e3d56;
-  --text: #e8eef8;
-  --text-muted: #8899b4;
-  --canvas-bg: #161e2e;
-  --eraser-bg: #161e2e;
-  --toolbar-bg: rgba(30,37,53,0.97);
-  --shadow: 0 4px 24px rgba(0,0,0,0.35);
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.25);
-  --accent-light: #1e3060;
-}
+/* dark is the default — see :root */
 
 html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); }
 
@@ -434,6 +420,145 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
   animation: spin 0.7s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── SPEECH / TRANSCRIPT ADDITIONS ─── */
+  :root {
+    --speech: #7eb8f7;
+    --speech-bg: rgba(126,184,247,0.10);
+  }
+  body.light {
+    --speech: #3d7ab5;
+    --speech-bg: rgba(61,122,181,0.08);
+  }
+
+  @keyframes pulse-ring {
+    0%   { transform: scale(1); opacity: 0.8; }
+    70%  { transform: scale(1.55); opacity: 0; }
+    100% { transform: scale(1.55); opacity: 0; }
+  }
+  .pulse-dot {
+    display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--danger);
+    flex-shrink: 0; position: relative;
+  }
+  .pulse-dot::before {
+    content: ''; position: absolute; inset: -2px;
+    border-radius: 50%; background: var(--danger);
+    animation: pulse-ring 1.4s ease-out infinite;
+  }
+
+  /* Live caption bubble */
+  #caption-bubble {
+    position: fixed; bottom: 52px; left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: rgba(26,34,51,0.85);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    color: #fff; border-radius: 14px;
+    padding: 10px 20px;
+    font-family: 'Caveat', cursive; font-size: 20px; font-weight: 600;
+    max-width: min(560px, calc(100vw - 48px));
+    text-align: center; line-height: 1.4;
+    pointer-events: none; z-index: 90;
+    opacity: 0; transition: opacity 0.2s, transform 0.2s;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  body.light #caption-bubble { background: rgba(26,34,51,0.82); }
+  #caption-bubble.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #caption-bubble .caption-label {
+    display: block; font-family: 'DM Sans', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: 0.09em;
+    text-transform: uppercase; color: rgba(255,255,255,0.5);
+    margin-bottom: 2px;
+  }
+
+  /* Recording timer badge */
+  #rec-badge {
+    position: fixed; top: 68px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(214,64,64,0.92);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    color: white; border-radius: 999px;
+    padding: 5px 14px; font-size: 12px; font-weight: 700;
+    letter-spacing: 0.04em; z-index: 99;
+    display: flex; align-items: center; gap: 7px;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+  #rec-badge.show { opacity: 1; }
+
+  /* Transcript panel */
+  #transcript-panel {
+    position: fixed; inset: 0;
+    background: rgba(17,24,39,0.45);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    z-index: 200;
+    display: flex; align-items: flex-end; justify-content: flex-start;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  #transcript-panel.open { opacity: 1; pointer-events: all; }
+
+  #transcript-drawer {
+    width: min(420px, 100vw); height: 100%;
+    background: var(--surface); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: var(--shadow);
+  }
+  #transcript-panel.open #transcript-drawer { transform: translateX(0); }
+
+  #transcript-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 16px 14px; border-bottom: 1px solid var(--border);
+    flex-wrap: wrap; gap: 8px;
+  }
+  #transcript-header h2 {
+    font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--text);
+  }
+  .transcript-actions { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+
+  #transcript-log {
+    flex: 1; overflow-y: auto; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  #transcript-log::-webkit-scrollbar { width: 4px; }
+  #transcript-log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .transcript-entry {
+    background: var(--speech-bg);
+    border-left: 3px solid var(--speech);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 9px 11px;
+  }
+  .transcript-entry-time {
+    font-size: 10.5px; color: var(--text-muted); font-weight: 600;
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 4px; display: flex; align-items: center; gap: 5px;
+  }
+  .transcript-entry-row { display: flex; align-items: flex-start; gap: 8px; }
+  .transcript-entry-text {
+    font-family: 'Caveat', cursive;
+    font-size: 18px; line-height: 1.4;
+    color: var(--speech); word-break: break-word; flex: 1;
+  }
+  .transcript-copy-btn {
+    flex-shrink: 0; margin-top: 3px; width: 24px; height: 24px;
+    border: none; background: transparent; border-radius: 50%;
+    cursor: pointer; color: var(--text-muted);
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, color 0.15s; -webkit-tap-highlight-color: transparent;
+  }
+  .transcript-copy-btn:hover { background: var(--accent-light); color: var(--accent); }
+
+  .transcript-empty {
+    text-align: center; padding: 48px 20px; color: var(--text-muted);
+  }
+  .transcript-empty svg { opacity: 0.2; margin-bottom: 14px; }
+  .transcript-empty p { font-size: 14px; line-height: 1.6; }
+
+  /* Active recording style on btn-transcribe */
+  .tb-btn.recording { background: rgba(214,64,64,0.12) !important; color: var(--danger) !important; }
+
 </style>
 </head>
 <body>
@@ -464,11 +589,15 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
 
   <div class="tb-divider"></div>
 
-  <button class="tb-btn" id="micBtn" title="Record Audio Memo">
+  <!-- Unified transcribe: records audio AND writes speech to canvas -->
+  <button class="tb-btn" id="btn-transcribe" title="Live transcription — records audio &amp; writes speech onto canvas in handwriting">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
-    <span id="micText">Record</span>
+    Transcribe
   </button>
-  <span id="recordingStatus" style="color:var(--danger); display:none; font-size: 11px; margin-left: 4px; font-weight: 600;">● Recording...</span>
+  <!-- View transcript log panel -->
+  <button class="tb-btn icon-only" id="btn-transcript-panel" title="View transcript log">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/></svg>
+  </button>
 
   <div class="tb-divider"></div>
 
@@ -581,6 +710,46 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
   </button>
 </div>
 
+
+<!-- Recording timer badge -->
+<div id="rec-badge">
+  <span class="pulse-dot"></span>
+  <span id="rec-timer">0:00</span> Recording
+</div>
+
+<!-- Live caption bubble (shows interim speech while speaking) -->
+<div id="caption-bubble">
+  <span class="caption-label">🎙 Listening…</span>
+  <span id="caption-text"></span>
+</div>
+
+<!-- Transcript panel (left drawer) -->
+<div id="transcript-panel">
+  <div id="transcript-drawer">
+    <div id="transcript-header">
+      <h2>Transcript</h2>
+      <div class="transcript-actions">
+        <button class="tb-btn" id="btn-copy-all-transcript" style="font-size:12px;padding:6px 10px;" title="Copy all">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          Copy all
+        </button>
+        <button class="tb-btn icon-only danger" id="btn-clear-transcript" title="Clear transcript">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+        </button>
+        <button class="tb-btn icon-only" id="btn-close-transcript">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="transcript-log">
+      <div class="transcript-empty" id="transcript-empty">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+        <p>No transcript yet.<br>Tap <strong>Transcribe</strong> and start speaking.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -597,7 +766,7 @@ let lastX = 0, lastY = 0;
 let penColor = '#1a2233';
 let penSize = 2;
 let isEraser = false;
-let darkMode = false;
+let darkMode = true;
 let toolbarVisible = true;
 let history = [];
 let historyIndex = -1;
@@ -825,6 +994,7 @@ function loadNote(id) {
   currentNote = { id: note.id, title: note.title, ts: note.ts };
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   history = []; historyIndex = -1;
+  transcriptY = 60;
   if (note.data) {
     const img = new Image();
     img.src = note.data;
@@ -1079,6 +1249,7 @@ document.getElementById('btn-clear').addEventListener('click', () => {
   if (confirm('Clear the canvas? This cannot be undone.')) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     history = []; historyIndex = -1; pushHistory();
+    transcriptY = 60;
   }
 });
 
@@ -1124,7 +1295,7 @@ document.querySelectorAll('.thickness-btn').forEach(btn => {
 // Dark mode
 document.getElementById('btn-dark').addEventListener('click', () => {
   darkMode = !darkMode;
-  document.body.classList.toggle('dark', darkMode);
+  document.body.classList.toggle('light', !darkMode);
   document.getElementById('theme-color-meta').content = darkMode ? '#111827' : '#f0f4f8';
   localStorage.setItem('clinicalnotes_dark', darkMode ? '1' : '0');
 });
@@ -1205,62 +1376,372 @@ window.addEventListener('appinstalled', () => {
 });
 
 // ══════════════════════════════════════════════════════════════════
-// VOICE MEMO
+// SPEECH-TO-CANVAS  — Fully rewritten & fixed
 // ══════════════════════════════════════════════════════════════════
-let mediaRecorder;
+/*
+ * Architecture:
+ *   - ONE unified "Transcribe" button replaces the old separate micBtn + btn-speech
+ *   - Records audio with MediaRecorder (downloads .webm on stop)
+ *   - Simultaneously runs SpeechRecognition for live transcription
+ *   - Interim results: shown in the floating caption bubble (NOT written to canvas yet)
+ *   - Final results:   written to canvas in Caveat handwriting font
+ *                      + logged in the transcript panel
+ *   - transcriptY is a persistent cursor tracking where to write next
+ *   - Text wraps correctly using ctx.measureText()
+ *   - Session header drawn on canvas when transcription starts
+ *   - On stop: audio file is downloaded automatically
+ */
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recognition = null;
+let transcriptActive = false;
+
+// Transcript canvas cursor — reset on new note / clear
+let transcriptY = 60;
+const T_MARGIN = 24;
+const T_LINE_H = 28;
+const T_FONT_SIZE = 20;
+
+// Audio recording
+let mediaRecorder = null;
 let audioChunks = [];
-const micBtn = document.getElementById('micBtn');
-const micStatus = document.getElementById('recordingStatus');
+let recTimerInterval = null;
+let recSeconds = 0;
 
-micBtn.addEventListener('click', async () => {
-    if (!mediaRecorder || mediaRecorder.state === "inactive") {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            mediaRecorder = new MediaRecorder(stream);
-            
-            mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+// Transcript log entries [{time, text}]
+let transcriptEntries = [];
 
-            mediaRecorder.onstop = () => {
-                const blob = new Blob(audioChunks, { type: 'audio/webm' });
-                const url = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = url;
-                a.download = `NeuroNote_Audio_${new Date().toISOString().slice(0,10)}.webm`;
-                a.click();
-                audioChunks = [];
-            };
+function loadTranscript() {
+  try {
+    const t = localStorage.getItem('clinicalnotes_transcript');
+    if (t) transcriptEntries = JSON.parse(t);
+  } catch(e) {}
+}
+function saveTranscript() {
+  try {
+    localStorage.setItem('clinicalnotes_transcript', JSON.stringify(transcriptEntries.slice(-200)));
+  } catch(e) {}
+}
 
-            mediaRecorder.start();
-            micBtn.classList.add('active');
-            micBtn.style.color = 'var(--danger)';
-            document.getElementById('micText').innerText = "Stop";
-            micStatus.style.display = "inline";
-        } catch (err) {
-            showToast("Microphone access denied.");
-        }
-    } else {
-        mediaRecorder.stop();
-        micBtn.classList.remove('active');
-        micBtn.style.color = '';
-        document.getElementById('micText').innerText = "Record";
-        micStatus.style.display = "none";
+// Helper: word-wrap text into lines that fit maxWidth
+function wrapText(text, maxWidth) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  ctx.font = `italic ${T_FONT_SIZE}px 'Caveat', cursive`;
+  for (const word of words) {
+    const test = line ? line + ' ' + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line); line = word;
+    } else { line = test; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+// Write a transcribed phrase onto the canvas in handwriting style
+function writeTranscriptToCanvas(text) {
+  if (!text.trim()) return;
+  const maxWidth = canvas.width - T_MARGIN * 2;
+
+  ctx.save();
+  ctx.font = `italic ${T_FONT_SIZE}px 'Caveat', cursive`;
+  ctx.fillStyle = darkMode ? '#7eb8f7' : '#3d7ab5';
+  ctx.globalAlpha = 0.88;
+
+  // Wrap to bottom? Reset with page-break marker
+  const lines = wrapText(text, maxWidth);
+  if (transcriptY + lines.length * T_LINE_H > canvas.height - 60) {
+    transcriptY = 60;
+    // Faint dashed divider line
+    ctx.save();
+    ctx.globalAlpha = 0.15;
+    ctx.strokeStyle = darkMode ? '#7eb8f7' : '#3d7ab5';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath();
+    ctx.moveTo(T_MARGIN, transcriptY - 10);
+    ctx.lineTo(canvas.width - T_MARGIN, transcriptY - 10);
+    ctx.stroke();
+    ctx.restore();
+    ctx.font = `italic ${T_FONT_SIZE}px 'Caveat', cursive`;
+    ctx.globalAlpha = 0.88;
+  }
+
+  lines.forEach(line => {
+    ctx.fillText('› ' + line, T_MARGIN, transcriptY);
+    transcriptY += T_LINE_H;
+  });
+  ctx.restore();
+  pushHistory();
+}
+
+// Draw a timestamp header on canvas at the start of each session
+function drawTranscriptSessionHeader() {
+  const time = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  ctx.save();
+  ctx.font = `600 12px 'DM Sans', sans-serif`;
+  ctx.fillStyle = darkMode ? '#7eb8f7' : '#3d7ab5';
+  ctx.globalAlpha = 0.35;
+  ctx.fillText(`── 🎙  ${time} ──────────────────`, T_MARGIN, transcriptY);
+  ctx.restore();
+  transcriptY += 20;
+  pushHistory();
+}
+
+// Caption bubble — shows interim (unfinished) recognition results
+const captionBubble = document.getElementById('caption-bubble');
+const captionText = document.getElementById('caption-text');
+let captionHideTimer;
+
+function showCaption(text, isFinal) {
+  captionText.textContent = text;
+  captionBubble.classList.add('show');
+  clearTimeout(captionHideTimer);
+  if (isFinal) captionHideTimer = setTimeout(() => captionBubble.classList.remove('show'), 1100);
+}
+function hideCaption() {
+  clearTimeout(captionHideTimer);
+  captionBubble.classList.remove('show');
+}
+
+// Add entry to the transcript log panel
+function addTranscriptEntry(text) {
+  const entry = { time: Date.now(), text };
+  transcriptEntries.push(entry);
+  saveTranscript();
+
+  document.getElementById('transcript-empty')?.remove();
+
+  const log = document.getElementById('transcript-log');
+  const div = document.createElement('div');
+  div.className = 'transcript-entry';
+  const ts = new Date(entry.time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  div.innerHTML = `
+    <div class="transcript-entry-time">
+      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+      ${ts}
+    </div>
+    <div class="transcript-entry-row">
+      <div class="transcript-entry-text">${escapeHtml(text)}</div>
+      <button class="transcript-copy-btn" title="Copy">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+    </div>`;
+  div.querySelector('.transcript-copy-btn').addEventListener('click', () => {
+    copyText(text); showToast('Copied ✓', 'success');
+  });
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+}
+
+function copyText(text) {
+  if (navigator.clipboard) { navigator.clipboard.writeText(text).catch(() => {}); }
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+  }
+}
+
+// Update recording timer badge
+function updateRecTimer() {
+  const m = Math.floor(recSeconds / 60);
+  const s = String(recSeconds % 60).padStart(2, '0');
+  document.getElementById('rec-timer').textContent = `${m}:${s}`;
+  recSeconds++;
+}
+
+// ── START transcription (record + SpeechRecognition) ──────────────
+async function startTranscription() {
+  if (!SpeechRecognition) {
+    showToast('Speech recognition not supported in this browser. Try Chrome or Safari.');
+    return;
+  }
+
+  // 1. Request microphone & start MediaRecorder (audio memo)
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: 'audio/webm' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const title = currentNote?.title || 'note';
+      const safe = title.replace(/[^a-z0-9\s\-_]/gi, '').replace(/\s+/g, '_').substring(0, 30) || 'recording';
+      a.href = url; a.download = `${safe}_${new Date().toISOString().slice(0, 10)}.webm`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 8000);
+      stream.getTracks().forEach(t => t.stop());
+      showToast('Audio saved ✓', 'success');
+    };
+    mediaRecorder.start();
+  } catch(err) {
+    console.warn('Audio recording unavailable:', err.message);
+    // Continue anyway — SpeechRecognition has its own mic permission
+  }
+
+  // 2. SpeechRecognition
+  recognition = new SpeechRecognition();
+  recognition.continuous = true;
+  recognition.interimResults = true;
+  recognition.lang = 'en-US';
+  recognition.maxAlternatives = 1;
+
+  recognition.onresult = event => {
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const result = event.results[i];
+      const transcript = result[0].transcript.trim();
+      if (!transcript) continue;
+      if (result.isFinal) {
+        writeTranscriptToCanvas(transcript);
+        addTranscriptEntry(transcript);
+        showCaption(transcript, true);
+      } else {
+        showCaption(transcript, false); // interim — caption only
+      }
     }
+  };
+
+  recognition.onerror = event => {
+    // 'not-allowed' = mic denied, 'network' = no internet for cloud recognition
+    if (event.error === 'not-allowed') {
+      showToast('Microphone permission denied');
+      stopTranscription();
+    } else if (event.error === 'network') {
+      showToast('Network error — speech recognition needs internet');
+    } else if (event.error !== 'no-speech') {
+      console.warn('SpeechRecognition error:', event.error);
+    }
+    // Don't call stopTranscription() on transient errors — onend will restart
+  };
+
+  recognition.onend = () => {
+    // Auto-restart if user hasn't stopped — handles natural pauses
+    if (transcriptActive) {
+      try { recognition.start(); } catch(e) {}
+    } else {
+      hideCaption();
+    }
+  };
+
+  // 3. Draw session start header on canvas
+  drawTranscriptSessionHeader();
+
+  try {
+    recognition.start();
+  } catch(e) {
+    showToast('Could not start speech recognition');
+    stopTranscription(); return;
+  }
+
+  // 4. Update UI
+  transcriptActive = true;
+  const btn = document.getElementById('btn-transcribe');
+  btn.classList.add('recording');
+  btn.innerHTML = '<span class="pulse-dot"></span>&nbsp; Stop';
+
+  recSeconds = 0;
+  document.getElementById('rec-badge').classList.add('show');
+  updateRecTimer();
+  recTimerInterval = setInterval(updateRecTimer, 1000);
+}
+
+// ── STOP transcription ────────────────────────────────────────────
+function stopTranscription() {
+  transcriptActive = false;
+
+  if (recognition) { try { recognition.stop(); } catch(e) {} recognition = null; }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') { mediaRecorder.stop(); }
+
+  clearInterval(recTimerInterval);
+  document.getElementById('rec-badge').classList.remove('show');
+  hideCaption();
+
+  const btn = document.getElementById('btn-transcribe');
+  btn.classList.remove('recording');
+  btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg> Transcribe`;
+  showToast('Transcription stopped');
+}
+
+// Button bindings
+document.getElementById('btn-transcribe').addEventListener('click', () => {
+  if (transcriptActive) stopTranscription(); else startTranscription();
 });
+
+// Transcript panel
+function openTranscriptPanel() { document.getElementById('transcript-panel').classList.add('open'); }
+function closeTranscriptPanel() { document.getElementById('transcript-panel').classList.remove('open'); }
+document.getElementById('btn-transcript-panel').addEventListener('click', openTranscriptPanel);
+document.getElementById('btn-close-transcript').addEventListener('click', closeTranscriptPanel);
+document.getElementById('transcript-panel').addEventListener('click', e => {
+  if (e.target === document.getElementById('transcript-panel')) closeTranscriptPanel();
+});
+
+document.getElementById('btn-copy-all-transcript').addEventListener('click', () => {
+  if (!transcriptEntries.length) { showToast('No transcript yet'); return; }
+  copyText(transcriptEntries.map(e => e.text).join('\n'));
+  showToast('Transcript copied ✓', 'success');
+});
+
+document.getElementById('btn-clear-transcript').addEventListener('click', () => {
+  if (!transcriptEntries.length) return;
+  if (!confirm('Clear all transcript entries?')) return;
+  transcriptEntries = []; saveTranscript();
+  document.getElementById('transcript-log').innerHTML =
+    `<div class="transcript-empty" id="transcript-empty">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      <p>No transcript yet.<br>Tap <strong>Transcribe</strong> and start speaking.</p></div>`;
+});
+
+// Restore transcript log from storage
+function restoreTranscriptLog() {
+  if (!transcriptEntries.length) return;
+  document.getElementById('transcript-empty')?.remove();
+  transcriptEntries.forEach(entry => {
+    const log = document.getElementById('transcript-log');
+    const div = document.createElement('div');
+    div.className = 'transcript-entry';
+    const ts = new Date(entry.time).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+    div.innerHTML = `
+      <div class="transcript-entry-time">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+        ${ts}
+      </div>
+      <div class="transcript-entry-row">
+        <div class="transcript-entry-text">${escapeHtml(entry.text)}</div>
+        <button class="transcript-copy-btn" title="Copy">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>`;
+    div.querySelector('.transcript-copy-btn').addEventListener('click', () => {
+      copyText(entry.text); showToast('Copied ✓', 'success');
+    });
+    log.appendChild(div);
+  });
+}
 
 // ══════════════════════════════════════════════════════════════════
 // INIT
 // ══════════════════════════════════════════════════════════════════
 loadStorage();
+loadTranscript();
 resizeCanvas(false);
 pushHistory();
 updateBadge();
+restoreTranscriptLog();
 
 // Restore dark mode preference
-if (localStorage.getItem('clinicalnotes_dark') === '1') {
-  darkMode = true;
-  document.body.classList.add('dark');
-  document.getElementById('theme-color-meta').content = '#111827';
+const savedTheme = localStorage.getItem('clinicalnotes_dark');
+if (savedTheme === '0') {
+  // User previously switched to light mode
+  darkMode = false;
+  document.body.classList.add('light');
+  document.getElementById('theme-color-meta').content = '#f0f4f8';
 }
+// Default is dark (darkMode=true, no class needed)
 
 // Prevent page scroll/zoom while drawing
 document.addEventListener('touchmove', e => {
