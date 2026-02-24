@@ -438,32 +438,25 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
 </head>
 <body>
 
-<!-- Canvas -->
 <div id="canvas-container">
   <canvas id="drawing-canvas"></canvas>
 </div>
 
-<!-- Toolbar Toggle -->
 <button id="toolbar-toggle">▲ Tools</button>
 
-<!-- Main Toolbar -->
 <div id="toolbar">
-  <!-- New -->
   <button class="tb-btn" id="btn-new" title="New Note">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
     New
   </button>
-  <!-- Save -->
   <button class="tb-btn" id="btn-save" title="Save note">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
     Save
   </button>
-  <!-- Export -->
   <button class="tb-btn" id="btn-export" title="Export as PNG">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
     Export
   </button>
-  <!-- Notes -->
   <button class="tb-btn" id="btn-notes" title="View all notes">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
     Notes
@@ -471,33 +464,35 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
 
   <div class="tb-divider"></div>
 
-  <!-- Undo -->
+  <button class="tb-btn" id="micBtn" title="Record Audio Memo">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+    <span id="micText">Record</span>
+  </button>
+  <span id="recordingStatus" style="color:var(--danger); display:none; font-size: 11px; margin-left: 4px; font-weight: 600;">● Recording...</span>
+
+  <div class="tb-divider"></div>
+
   <button class="tb-btn icon-only" id="btn-undo" title="Undo">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
   </button>
-  <!-- Redo -->
   <button class="tb-btn icon-only" id="btn-redo" title="Redo">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg>
   </button>
-  <!-- Clear -->
   <button class="tb-btn icon-only danger" id="btn-clear" title="Clear canvas">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
   </button>
 
   <div class="tb-divider"></div>
 
-  <!-- Pen -->
   <button class="tb-btn active" id="btn-pen" title="Pen">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>
   </button>
-  <!-- Eraser -->
   <button class="tb-btn" id="btn-eraser" title="Eraser">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16l10-10 7 7-2.5 2.5"/><path d="M6.5 17.5l3-3"/></svg>
   </button>
 
   <div class="tb-divider"></div>
 
-  <!-- Colors -->
   <div class="color-dot selected" data-color="#1a2233" style="background:#1a2233;" title="Black"></div>
   <div class="color-dot" data-color="#1d4ed8" style="background:#1d4ed8;" title="Blue"></div>
   <div class="color-dot" data-color="#dc2626" style="background:#dc2626;" title="Red"></div>
@@ -506,7 +501,6 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
 
   <div class="tb-divider"></div>
 
-  <!-- Thickness -->
   <button class="thickness-btn active" data-size="2" title="Fine (2px)">
     <span class="dot" style="width:3px;height:3px;"></span>
   </button>
@@ -522,21 +516,17 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
 
   <div class="tb-divider"></div>
 
-  <!-- Dark mode -->
   <button class="tb-btn icon-only" id="btn-dark" title="Toggle dark mode">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
   </button>
 
-  <!-- Minimize -->
   <button class="tb-btn icon-only" id="btn-minimize" title="Hide toolbar">
     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </button>
 </div>
 
-<!-- Note title badge -->
 <div id="note-title-badge">Untitled Note</div>
 
-<!-- Notes Panel -->
 <div id="notes-panel">
   <div id="notes-drawer">
     <div id="notes-header">
@@ -552,7 +542,6 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
       </div>
     </div>
 
-    <!-- Search -->
     <div id="search-wrap">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
         <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
@@ -564,7 +553,6 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
   </div>
 </div>
 
-<!-- Modal -->
 <div id="modal-overlay">
   <div id="modal">
     <h3 id="modal-title">New Note</h3>
@@ -576,7 +564,6 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
   </div>
 </div>
 
-<!-- Export overlay -->
 <div id="export-overlay">
   <div class="export-spinner">
     <div class="spinner-ring"></div>
@@ -584,7 +571,6 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
   </div>
 </div>
 
-<!-- Install banner -->
 <div id="install-banner">
   <div style="flex:1">
     <p><strong>Add to Home Screen</strong>Use ClinicalNotes offline like a native app</p>
@@ -595,7 +581,6 @@ body.eraser-mode #drawing-canvas { cursor: cell; }
   </button>
 </div>
 
-<!-- Toast -->
 <div id="toast"></div>
 
 <script>
@@ -1217,6 +1202,49 @@ document.getElementById('install-close').addEventListener('click', () => {
 window.addEventListener('appinstalled', () => {
   document.getElementById('install-banner').classList.remove('show');
   showToast('ClinicalNotes installed ✓', 'success');
+});
+
+// ══════════════════════════════════════════════════════════════════
+// VOICE MEMO
+// ══════════════════════════════════════════════════════════════════
+let mediaRecorder;
+let audioChunks = [];
+const micBtn = document.getElementById('micBtn');
+const micStatus = document.getElementById('recordingStatus');
+
+micBtn.addEventListener('click', async () => {
+    if (!mediaRecorder || mediaRecorder.state === "inactive") {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            
+            mediaRecorder.ondataavailable = (e) => audioChunks.push(e.data);
+
+            mediaRecorder.onstop = () => {
+                const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `NeuroNote_Audio_${new Date().toISOString().slice(0,10)}.webm`;
+                a.click();
+                audioChunks = [];
+            };
+
+            mediaRecorder.start();
+            micBtn.classList.add('active');
+            micBtn.style.color = 'var(--danger)';
+            document.getElementById('micText').innerText = "Stop";
+            micStatus.style.display = "inline";
+        } catch (err) {
+            showToast("Microphone access denied.");
+        }
+    } else {
+        mediaRecorder.stop();
+        micBtn.classList.remove('active');
+        micBtn.style.color = '';
+        document.getElementById('micText').innerText = "Record";
+        micStatus.style.display = "none";
+    }
 });
 
 // ══════════════════════════════════════════════════════════════════
